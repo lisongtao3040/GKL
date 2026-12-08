@@ -40,26 +40,22 @@ a, body {
     min-width: 200px;
     line-height: 70px;
     font-size: 30px;
-
 }
 
-    .menu_contant a {
-        padding: 5px 5px 10px 5px;
-        margin: 5px 5px 5px 5px;
-        background-color: #efefef;
-        /*border: 1px solid #333;*/
-        color: #fff;
-        min-width: 150px;
-        /**/
-        border-radius: 10px;
+    .menu_btn {
+        width:240px !important;
+        height:60px !important;
+        color: #222;
+        text-align: center;
+        min-width: 200px;
+        line-height: 50px;
+        font-size: 26px;
+        font-weight: bold;
+        border: 1px solid #333; 
+        padding:5px 5px 5px 5px;
     }
 
-        .menu_contant a:hover {
-            background-color: #e80c4d;
-            color: #fff;
-            padding-top: 10px;
-            border-radius: 10px;
-        }
+
 
 a {
     padding-left: 4px;

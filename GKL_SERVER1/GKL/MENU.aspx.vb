@@ -16,6 +16,9 @@ Partial Class MENU
             Dim maybeWebBrowser As Boolean = userAgent.Contains("Trident") AndAlso userAgent.Contains(".NET CLR")
 
             ViewState("menu_line_id") = Common.NullToEmpty(Context.Items("menu_line_id"))
+
+            lblLineId.Text = ViewState("menu_line_id")
+
             ViewState("menu_user_cd") = Common.NullToEmpty(Context.Items("menu_user_cd"))
             ViewState("menu_user_name") = Common.NullToEmpty(Context.Items("menu_user_name"))
             If ViewState("menu_user_cd") IsNot Nothing AndAlso ViewState("menu_user_cd") = "admin" Then
@@ -39,9 +42,9 @@ Partial Class MENU
             'Page.ClientScript.RegisterStartupScript(Page.GetType(), "localStorage", csScript.ToString, True)
 
             If Not maybeWebBrowser Then
-                ifm1.Attributes.Item("src") = "http://10.160.192.114/DWP20/GKL_CHK_MENU.aspx?user_id=" + ViewState("menu_user_cd") + "&user_name=" + ViewState("menu_user_name") + "&line_cd=" + ViewState("menu_line_id")
+                'ifm1.Attributes.Item("src") = "http://10.160.192.114/DWP20/GKL_CHK_MENU.aspx?user_id=" + ViewState("menu_user_cd") + "&user_name=" + ViewState("menu_user_name") + "&line_cd=" + ViewState("menu_line_id")
 
-                ifm2.Attributes.Item("src") = "http://10.160.192.114/DWP20/GKL_CHK_MENU2.aspx?user_id=" + ViewState("menu_user_cd") + "&user_name=" + ViewState("menu_user_name") + "&line_cd=" + ViewState("menu_line_id")
+                'ifm2.Attributes.Item("src") = "http://10.160.192.114/DWP20/GKL_CHK_MENU2.aspx?user_id=" + ViewState("menu_user_cd") + "&user_name=" + ViewState("menu_user_name") + "&line_cd=" + ViewState("menu_line_id")
 
             Else
 
@@ -76,8 +79,8 @@ Partial Class MENU
 
         Me.Links.InitViewstate(ViewState("menu_line_id"), ViewState("menu_user_cd"), ViewState("menu_user_name"))
         If IsInternetExplorer() Then
-            ifm1.Visible = False
-            ifm2.Visible = False
+            'ifm1.Visible = False
+            'ifm2.Visible = False
 
             ' 这里可以添加其他逻辑，例如重定向、隐藏某些控件等
         Else

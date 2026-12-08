@@ -12,7 +12,7 @@
 
     <!--CSS-->
     <link href="tmp.css" rel="stylesheet" type="text/css" />
-<%--    <script type="text/javascript" src="./jquery/jquery-3.6.0.min.js"></script>
+    <%--    <script type="text/javascript" src="./jquery/jquery-3.6.0.min.js"></script>
     <script type="text/javascript" src="./jquery-ui-1.12.1/jquery-ui.min.js"></script>
     <script type="text/javascript" src="./jquery/jquery.cookie.js"></script>--%>
 
@@ -63,6 +63,11 @@
 
     </script>
     <script type="text/javascript" src="./Menu.js?randomId=1.00"></script>
+    <%--Dwp3.0--%>
+    <script type="text/javascript" src="./Dwp3.0.js?randomId=1.00"></script>
+
+
+
     <link rel="stylesheet" href="./Menu.css" />
 </head>
 
@@ -79,8 +84,10 @@
                 <div style="float: left; padding-left: 4px;">
                     <%Response.Write(Common.SetTitle("MENU"))%>
                                     &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
-                <asp:Label ID="lblUserCd" runat="server" Text="Label"></asp:Label>
-                <asp:Label ID="lblUserName" runat="server" Text="Label"></asp:Label>
+                
+                    <asp:Label ID="lblLineId" runat="server" Text="Label"></asp:Label> -
+                    <asp:Label ID="lblUserCd" runat="server" Text="Label"></asp:Label> -
+                    <asp:Label ID="lblUserName" runat="server" Text="Label"></asp:Label>
 
                 </div>
             </div>
@@ -91,50 +98,53 @@
                         <td>
                             <div class="menu_title">Master</div>
                             <div class="menu_contant">
-                                <asp:LinkButton ID="lbLogout" runat="server">Logout</asp:LinkButton><br />
-                                <asp:LinkButton ID="lbUser" runat="server">用户 MS</asp:LinkButton><br />
-                                <asp:LinkButton ID="lbProject" runat="server">工程 MS</asp:LinkButton><br />
-                                <asp:LinkButton ID="lbTools" runat="server">治具 MS</asp:LinkButton><br />
-            
-                                
-                                <a href="#" onclick="login('m_code_color')" class="link link--kukuri">商品颜色设定</a>
-                                <br />
 
-                                <a href="#" onclick="window.open('APP/PictureImport/PictureImport.application')" class="link link--kukuri">图片 MS</a>
-                                <br />
-                                <iframe id="ifm1" runat="server" frameborder="0" width="300px" height="100px"
-                                    style="margin: 0px auto 0px auto;"></iframe>
-                                <br />
+                                <asp:Button ID="lbLogout" runat="server" Text="Logout" CssClass="menu_btn" /><br />
+                                <asp:Button ID="lbUser" runat="server" Text="用户 MS" CssClass="menu_btn" /><br />
+                                <asp:Button ID="lbProject" runat="server" Text="工程 MS" CssClass="menu_btn" /><br />
+                                <asp:Button ID="lbTools" runat="server" Text="治具 MS" CssClass="menu_btn" /><br />
+                                <input type="button" value="商品颜色设定" class="menu_btn" onclick="login('m_code_color')" /><br />
+                                <input type="button" value="图片 MS" class="menu_btn" onclick="window.open('APP/PictureImport/PictureImport.application')" /><br />
+                                <input type="button" value="生产线-印章" class="menu_btn" onclick="openGklLineCanvas($('#lblLineId').text())" /><br />
 
-                                <%--<asp:LinkButton ID="lbPic" runat="server">图片MS</asp:LinkButton>--%>
-                                <%--<a href="APP/PictureImport.zip">图片MS</a>--%>
-                                <%--<a href="APP/PictureImport/PictureImport.application" class="link link--kukuri">图片MS</a>--%>
                             </div>
                         </td>
                         <td>
                             <div class="menu_title">生产计划作成</div>
                             <div class="menu_contant">
-                                <asp:LinkButton ID="lbTemp" runat="server">模板 MS</asp:LinkButton><br />
-                                <asp:LinkButton ID="lbRelation" runat="server">关联商品与模板</asp:LinkButton><br />
+                                <%--            <asp:LinkButton ID="lbTemp" runat="server">模板 MS</asp:LinkButton><br />--%>
 
+                                <asp:Button ID="lbTemp" runat="server" Text="模板 MS" CssClass="menu_btn" /><br />
+
+                                <%--    <asp:LinkButton ID="lbRelation" runat="server">关联商品与模板</asp:LinkButton><br />--%>
+                                <asp:Button ID="lbRelation" runat="server" Text="关联商品与模板" CssClass="menu_btn" /><br />
                                 <%--           <iframe id="ifm" runat="server" width="360px" height="300px"
                                            src="http://10.160.192.114/DWP20/GKL_CHK_MENU2.aspx?user_cd=<%%>"></iframe>--%>
 
+                                <asp:Button ID="lbPlan" runat="server" Text="检查计划" CssClass="menu_btn" /><br />
 
-                                <asp:LinkButton ID="lbPlan" runat="server">检查计划</asp:LinkButton><br />
-                                <asp:LinkButton ID="lbCheckMethod" runat="server">检查方法MS</asp:LinkButton><br />
+                                <asp:Button ID="lbCheckMethod" runat="server" Text="检查方法MS" CssClass="menu_btn" /><br />
+                                <%--          <asp:LinkButton ID="lbPlan" runat="server">检查计划</asp:LinkButton><br />
+                                <asp:LinkButton ID="lbCheckMethod" runat="server">检查方法MS</asp:LinkButton><br />--%>
                             </div>
                         </td>
                         <td>
                             <div class="menu_title">检查</div>
                             <div class="menu_contant">
+
+                                <asp:Button ID="LinkButton1" runat="server" Text="检查一览" CssClass="menu_btn" /><br />
+                                <asp:Button ID="lbtnColorChkList" runat="server" Text="色检查一览" CssClass="menu_btn" /><br />
+                                <asp:Button ID="lbtnBaogong" runat="server" Text="报工" CssClass="menu_btn" /><br />
+
+
+                                <%--
                                 <asp:LinkButton ID="LinkButton1" runat="server" Font-Size="40px">检查一览</asp:LinkButton>
                                 <br />
                                 <asp:LinkButton ID="lbtnColorChkList" runat="server" Font-Size="40px">色检查一览</asp:LinkButton>
                                 <br />
                                 <asp:LinkButton ID="lbtnBaogong" runat="server" Font-Size="40px">报工</asp:LinkButton>
                                 <br />
-                                <img alt="" src="IMG/check.jpg" width="120" />
+                                <img alt="" src="IMG/check.jpg" width="120" />--%>
                             </div>
                         </td>
                         <td>
@@ -143,25 +153,30 @@
                                 <%-- <asp:LinkButton ID="LinkButton2" runat="server">帐票出力</asp:LinkButton>--%>
                                 <%--<a href="APP/Tyouhyou.xlsm">帐票出力</a><br /></td>--%>
                                 <%--             <a href="APP/tyouhyou/Tyouhyou.application">帐票出力</a>--%>
-
-                                <iframe id="ifm2" runat="server" frameborder="0" width="280px" height="300px"></iframe>
+                                <%--  <iframe id="ifm2" runat="server" frameborder="0" width="280px" height="300px"></iframe>
                                 <br />
-                                <a href="#" style="text-decoration: line-through; color: #ccc;" onclick="window.open('APP/tyouhyou/Tyouhyou.application')">帐票出力 预定废弃</a><br />
+                                <a href="#" style="text-decoration: line-through; color: #ccc;" onclick="window.open('APP/tyouhyou/Tyouhyou.application')">帐票出力 预定废弃</a><br />--%>
 
+                                <input type="button" value="帐票出力" class="menu_btn" onclick="openGklTyouhyouCanvas($('#lblLineId').text())" /><br />
                             </div>
                         </td>
                         <td>
                             <div class="menu_title">其他</div>
                             <div class="menu_contant">
-                                <a href="APP/FirstInstall.zip" class="link link--kukuri">安装说明</a>
+                                <input type="button" value="安装说明" class="menu_btn" onclick="window.open('APP/FirstInstall.zip')" /><br />
+                                <input type="button" value="操作手顺" class="menu_btn" onclick="window.open('APP/操作手顺.xlsx')" /><br />
+                                <input type="button" value="操作例" class="menu_btn" onclick="window.open('HELP.html')" /><br />
+                                <input type="button" value="机能详细" class="menu_btn" onclick="window.open('APP/机能详细.xlsx')" /><br />
+
+<%--                                <p class="menu_btn"><a href="APP/FirstInstall.zip" class="menu_btn">安装说明</a></p>
                                 <br />
                                 <a href="APP/操作手顺.xlsx" class="link link--kukuri">操作手顺</a>
                                 <br />
                                 <a href="#" onclick="window.open('HELP.html')" class="link link--kukuri">操作例</a>
                                 <br />
                                 <a href="APP/机能详细.xlsx" class="link link--kukuri">机能详细</a>
-                                <br />
-                                <asp:Button ID="btnBaogongSysIsOpen" runat="server" Text="Button" Font-Size="25px" Width="200" Height="60" OnClientClick="return ChkIptAdmin();" />
+                                <br />--%>
+                                <asp:Button ID="btnBaogongSysIsOpen" runat="server" Text="Button" Font-Size="25px" Width="240" Height="60" OnClientClick="return ChkIptAdmin();" />
                             </div>
                         </td>
                     </tr>

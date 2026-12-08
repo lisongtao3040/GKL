@@ -3,6 +3,21 @@
  * 兼容 IE10+ 和 .NET Framework 4
  */
 
+// "打印中"遮罩最短显示时间（毫秒），避免接口返回太快导致遮罩一闪而过
+var PRINT_MASK_MIN_DISPLAY_MS = 800;
+
+// "打印中"遮罩最长显示时间（毫秒），异常时自动隐藏，避免页面一直卡在等待状态
+var PRINT_MASK_MAX_DISPLAY_MS = 30000;
+
+// "打印中"遮罩显示起始时间
+var printMaskShowTime = 0;
+
+// "打印中"遮罩隐藏计时器
+var printMaskHideTimer = null;
+
+// "打印中"遮罩保险计时器
+var printMaskGuardTimer = null;
+
 $(document).ready(function () {
     // 从 URL 参数获取 chk_no
     var urlParams = getUrlParams();
@@ -225,6 +240,13 @@ function generateQRCodes(data) {
         // 添加预览按钮
         var previewBtn = $('<button class="preview-btn" data-index="' + i + '">👁️ 预览</button>');
         btnContainer.append(previewBtn);
+
+        // 添加打印按钮
+        var printBtnWap30 = $('<button class="print-btn" data-index="' + i + '">打印测试</button>');
+        //btnContainer.append(printBtnWap30);
+        
+
+
         
         // 将标签和按钮添加到包装容器
         wrapper.append(qrRow);
@@ -259,6 +281,9 @@ function generateQRCodes(data) {
         (function(index, rowData) {
             printBtn.on('click', function() {
                 handlePrintClick(index, rowData);
+            });
+            printBtnWap30.on('click', function() {
+                handlePrintClickWap30(index, rowData, $(this));
             });
             
             // 绑定预览按钮事件
@@ -298,6 +323,70 @@ function hideError() {
 }
 
 /**
+ * 显示"打印中"等待遮罩
+ * @param {string} message - 提示文字，省略时使用页面默认文字
+ */
+function showPrintMask(message) {
+    var mask = $('#printMask');
+
+    if (message) {
+        mask.find('.print-mask-text').text(message);
+    }
+
+    // 清理上一次的隐藏计时器
+    if (printMaskHideTimer) {
+        clearTimeout(printMaskHideTimer);
+        printMaskHideTimer = null;
+    }
+    if (printMaskGuardTimer) {
+        clearTimeout(printMaskGuardTimer);
+        printMaskGuardTimer = null;
+    }
+
+    printMaskShowTime = new Date().getTime();
+    mask.show();
+
+    // 保险计时器：异常情况下自动隐藏，避免遮罩一直不消失
+    printMaskGuardTimer = setTimeout(function () {
+        printMaskGuardTimer = null;
+        hidePrintMask(true);
+    }, PRINT_MASK_MAX_DISPLAY_MS);
+}
+
+/**
+ * 隐藏"打印中"等待遮罩
+ * @param {boolean} isForce - 是否立即隐藏（忽略最短显示时间）
+ */
+function hidePrintMask(isForce) {
+    if (printMaskGuardTimer) {
+        clearTimeout(printMaskGuardTimer);
+        printMaskGuardTimer = null;
+    }
+    if (printMaskHideTimer) {
+        clearTimeout(printMaskHideTimer);
+        printMaskHideTimer = null;
+    }
+
+    if (isForce) {
+        $('#printMask').hide();
+        return;
+    }
+
+    // 请求返回太快时，保证遮罩至少显示 PRINT_MASK_MIN_DISPLAY_MS 毫秒，避免一闪而过
+    var elapsed = new Date().getTime() - printMaskShowTime;
+    var remain = PRINT_MASK_MIN_DISPLAY_MS - elapsed;
+
+    if (remain > 0) {
+        printMaskHideTimer = setTimeout(function () {
+            printMaskHideTimer = null;
+            $('#printMask').hide();
+        }, remain);
+    } else {
+        $('#printMask').hide();
+    }
+}
+
+/**
  * 处理打印按钮点击
  * @param {number} index - 卡片索引
  * @param {Object} row - 数据行
@@ -318,6 +407,87 @@ function handlePrintClick(index, row) {
     // 通过 iframe 调用 ClickOnce 应用程序（kbn=1 表示打印）
     callClickOnceApp(row, chk_no, line_CD, CD, J_CD, index, 1);
 }
+
+
+/**
+ * 调起本机服务（WebBridge.Service）执行打印/预览
+ * @param {string} chkNo - 检查番号
+ * @param {string} CD - 商品CD
+ * @param {string} index - 索引
+ * @param {string} kbn - 区分码（1=打印，0=预览）
+ * @param {function} completeCallback - 调用结束回调（成功、失败都会执行，只执行一次）
+ */
+function printLar(chkNo, CD, index, kbn, completeCallback) {
+  var body = '{"system":"GKL1","app":"PrintLar","action":"open","payload":{'
+           + '"chk_no":"' + chkNo + '",'
+           + '"CD":"' + (CD || '') + '",'
+           + '"index":"' + (index || '1') + '",'
+           + '"kbn":"' + (kbn || '1') + '"}}';
+  var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Msxml2.XMLHTTP');
+
+  // 保证回调只执行一次
+  var isFinished = false;
+  var finish = function (isSuccess, message) {
+    if (isFinished) { return; }
+    isFinished = true;
+    if (completeCallback && typeof completeCallback === 'function') {
+      completeCallback(isSuccess, message);
+    }
+  };
+
+  x.open('POST', 'http://127.0.0.1:18765/api/invoke', true);
+  x.setRequestHeader('Content-Type', 'application/json');
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) { return; }
+    if (x.status === 200) {          // 打印动作由 PrintLarGkl.exe 自己完成，这里不弹窗打扰
+      finish(true, '');
+      return;
+    }
+    var message = x.status === 0
+      ? '连不上本机服务（WebBridge.Service 没启动）'
+      : 'HTTP ' + x.status + ' ' + x.responseText;
+    finish(false, message);
+    alert('调起打印失败：' + message);
+  };
+  x.send(body);
+}
+
+/**
+ * 处理"打印测试"按钮点击（Wap30 打印机）
+ * @param {number} index - 卡片索引
+ * @param {Object} row - 数据行
+ * @param {Object} [button] - 被点击的按钮（jQuery 对象），用于显示打印中状态
+ */
+function handlePrintClickWap30(index, row, button) {
+    var chk_no = $('#txtChkNo').val().trim();
+
+    // 从数据行中获取字段
+    var CD = row.CD || '';
+
+    var printButton = (button && button.jquery) ? button : null;
+    if (printButton) {
+        printButton.prop('disabled', true).text('打印中...');
+    }
+
+    // 显示"打印中"等待效果
+    showPrintMask('打印中，请稍候...');
+
+    // 通过本机服务调起 Wap30 打印（kbn=1 表示打印）
+    printLar(chk_no, CD, '1', '1', function () {
+        // 打印结束（无论成功失败）都关闭等待效果
+        hidePrintMask();
+
+        if (printButton) {
+            printButton.prop('disabled', false).text('打印测试');
+        }
+    });
+}
+
+
+
+
+
+
 
 /**
  * 通过 iframe 调用 ClickOnce 应用程序

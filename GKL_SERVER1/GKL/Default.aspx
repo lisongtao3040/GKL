@@ -42,6 +42,60 @@
         }
     </script>
 
+    <script>
+function openPicImport(lineCd) {
+  var body = '{"system":"GKL1","app":"PictureImport","action":"open","payload":{"lineCd":"' + lineCd + '"}}';
+  var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Msxml2.XMLHTTP');
+  x.open('POST', 'http://127.0.0.1:18765/api/invoke', true);
+  x.setRequestHeader('Content-Type', 'application/json');
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) { return; }
+    if (x.status === 200) {  }
+    else { alert('调起失败：' + (x.status === 0 ? '连不上本机服务' : 'HTTP ' + x.status + ' ' + x.responseText)); }
+  };
+  x.send(body);
+}
+</script>
+
+<script>
+function printLar(chkNo, CD, index, kbn) {
+  var body = '{"system":"GKL1","app":"PrintLar","action":"open","payload":{'
+           + '"chk_no":"' + chkNo + '",'
+           + '"CD":"' + (CD || '') + '",'
+           + '"index":"' + (index || '1') + '",'
+           + '"kbn":"' + (kbn || '1') + '"}}';
+  var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Msxml2.XMLHTTP');
+  x.open('POST', 'http://127.0.0.1:18765/api/invoke', true);
+  x.setRequestHeader('Content-Type', 'application/json');
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) { return; }
+    if (x.status === 200) { return; }   // 打印动作由 PrintLarGkl.exe 自己完成，这里不弹窗打扰
+    alert('调起打印失败：' + (x.status === 0
+      ? '连不上本机服务（WebBridge.Service 没启动）'
+      : 'HTTP ' + x.status + ' ' + x.responseText));
+  };
+  x.send(body);
+}
+</script>
+
+    <script>
+function openScanner() {
+  var x = window.XMLHttpRequest ? new XMLHttpRequest() : new ActiveXObject('Msxml2.XMLHTTP');
+  x.open('POST', 'http://127.0.0.1:18765/api/invoke', true);
+  x.setRequestHeader('Content-Type', 'application/json');
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) { return; }
+    if (x.status === 200) { return; }
+    alert('调起扫描失败：' + (x.status === 0
+      ? '连不上本机服务（WebBridge.Service 没启动）'
+      : 'HTTP ' + x.status + ' ' + x.responseText));
+  };
+  x.send('{"system":"GKL1","app":"scanner","action":"open","payload":{}}');
+}
+</script>
+
+
+
 </head>
 <body style="background-color: #efefef;">
     <form id="form1" runat="server">
@@ -94,10 +148,25 @@
             软件安装 测试用
         </a>--%>
         <br />
-        <a href="\\10.160.192.114\gkl_ie_json_show\" target="_blank">
-            \\10.160.192.114\gkl_ie_json_show\
-        </a>
+        <hr />
+        <a>
+            以下通过程序下载的方式（clickonce -》 download)
+        </a><br />
 
+        &nbsp;&nbsp;先行安装：<a href=" http://10.160.192.114/dwp30/NewKJApps/" target="_blank">打包下载地址</a>
+        下载后解压，双击执行 【一键安装-无PowerShell.bat】
+        <br /><br /><br />
+
+        &nbsp;&nbsp;测试1：<input type="button"  onclick="openPicImport('9001')" value ="图片MS测试" style="width:200px;" /><br /><br />
+
+         &nbsp;&nbsp;测试2：<a href="printLinesCodeRelationWap30.html">打印测试</a><br /><br />
+
+        &nbsp;&nbsp;测试3：<input type="button"  onclick="openScanner()" value ="扫码测试" style="width:200px;" /><br /><br />
+
+
+
+       
+<%--        <input type="button"  onclick="printLar('<%= txtChkNo.Text %>', '', '1', '1')" value ="打印测试" />--%>
         
     </form>
 </body>
