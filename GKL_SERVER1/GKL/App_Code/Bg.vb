@@ -790,7 +790,7 @@ Public Class Bg
         '    CInt(Math.Ceiling(bg_suu / CInt(dt.Rows(0).Item("Package")))) & "/" & dt.Rows(0).Item("localStorage") & "/" & dt.Rows(0).Item("DestinationCode") &
         '              "/" & tp_no.ToString & "/" & dt.Rows(0).Item("ZuoFan")
 
-        Dim formid As String = "01"
+        Dim formid As String = "02"
 
 
 
@@ -820,7 +820,7 @@ Public Class Bg
         '     CInt(Math.Ceiling(bg_suu / CInt(dt.Rows(0).Item("Package")))) & "/" & dt.Rows(0).Item("localStorage") & "/" & dt.Rows(0).Item("DestinationCode") &
         '              "/" & tp_no.ToString & "/" & dt.Rows(0).Item("ZuoFan")
 
-        Dim formid As String = "01"
+        Dim formid As String = "02"
         Dim TP As New TPVB
 
         Dim rtv As String = TP.UpdateTrayData(no, formid, qr, no1, no2, user_id, user_name)
